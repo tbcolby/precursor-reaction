@@ -1,0 +1,14 @@
+{
+    "reaction": {
+        "context_name": "reaction",
+        "menu_name": {
+            "appmenu.reaction": {
+                "en": "reaction",
+                "en-tts": "reaction",
+                "fr": "reaction",
+                "ja": "reaction",
+                "zh": "reaction"
+            }
+        }
+    }
+}
