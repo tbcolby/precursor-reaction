@@ -1,17 +1,7 @@
-# Reaction-Diffusion — Build Notes
+# Reaction build notes
 
-## What This Is
-Gray-Scott reaction-diffusion simulator for Precursor. Two chemicals interact and diffuse, producing emergent patterns.
-
-## Key Decisions
-- **Reduced grid (84×114)**: Full 336×456 would be too slow on 100MHz RISC-V. Grid is 1/4 resolution, upscaled 4x for display. Each cell = 4×4 pixel block.
-- **16.16 fixed-point**: All concentrations and parameters in fixed-point. Feed/kill rates in thousandths via fpf() helper.
-- **Wrapping boundaries**: Grid edges wrap (torus topology) for clean patterns without edge artifacts.
-- **Tick-based auto-step**: 500ms timer fires Tick message, runs steps_per_frame iterations, refreshes display. Pause/resume via Enter.
-- **Threshold binarization**: B > 0.25 → black pixel. Good contrast for 1-bit display.
-- **8 parameter presets**: Each (f, k) pair produces a distinct pattern type. Values chosen from known Gray-Scott parameter space.
-
-## Architecture
-- 2 states: Gallery, Running
-- Simulation state in Grid struct (separate from app)
-- Timer-driven auto-step pattern — reusable for any real-time simulation
+- Engine in `core/src/lib.rs`: Q0.16 `u16` grids, two buffers swapped per step, no `%`. Debug tests catch overflow (`b*b` must be computed in `u32`, not `i32`).
+- Presets were tuned with an ignored exploration test over 48x48 grids; keep `every_preset_develops_a_pattern` green when changing them.
+- The shell time-boxes each frame to 150 ms (ticktimer) and draws only changed cells (`diff_runs`). Pump runs only when foreground and `App::animating()`.
+- Seeds come from the TRNG (cosmetic), through `SimRng`.
+- Tests: `cd core && cargo test` (the preset test takes a while in debug; use `--release` for speed).
